@@ -229,3 +229,112 @@
   text-align: right;
   margin-top: 6px;
 }
+
+/* Export Actions Styling */
+.export-actions-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px dashed var(--border-color);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  user-select: none;
+  color: var(--text-secondary);
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  accent-color: var(--accent-purple);
+  cursor: pointer;
+}
+
+/* Print Layout Optimization */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  
+  .preview-panel,
+  .preview-panel * {
+    visibility: visible;
+  }
+
+  .preview-panel {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: white !important;
+    color: black !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  .export-actions-container,
+  .feedback-container,
+  .preview-panel h3,
+  .btn,
+  button,
+  a {
+    display: none !important;
+  }
+
+  .question-item {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 1px dashed #cbd5e1 !important;
+    border-radius: 0 !important;
+    padding: 16px 0 !important;
+    margin-bottom: 16px !important;
+    page-break-inside: avoid;
+    color: black !important;
+  }
+
+  .question-text {
+    color: black !important;
+    font-size: 1.1rem !important;
+  }
+
+  .question-type-badge {
+    color: #475569 !important;
+    background: #f1f5f9 !important;
+    border: 1px solid #cbd5e1 !important;
+  }
+
+  .question-marks {
+    color: #15803d !important;
+  }
+
+  .question-details {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #0f172a !important;
+  }
+
+  .question-starter-code {
+    background: #f8fafc !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #0f172a !important;
+  }
+
+  .questions-container {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}

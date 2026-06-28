@@ -30,6 +30,7 @@ export default function GenerateExamPage() {
   const [feedback, setFeedback] = useState("");
   const [feedbackCount, setFeedbackCount] = useState(0);
   const [approvalStatus, setApprovalStatus] = useState<"PENDING" | "APPROVED" | "REJECTED">("PENDING");
+  const [includeAnswers, setIncludeAnswers] = useState(true);
 
   // Tracer Simulation states
   const [activeStage, setActiveStage] = useState<"none" | "manager" | "specialists" | "editor" | "done">("none");
@@ -261,6 +262,61 @@ export default function GenerateExamPage() {
     }
   };
 
+  const downloadAsMarkdown = () => {
+    let text = `# ${topic} Exam Draft\n\n`;
+    text += `**Difficulty:** ${difficulty}\n`;
+    text += `**Total Marks:** ${totalMarksCompiled} / ${totalMarks}\n`;
+    if (syllabus) {
+      text += `**Syllabus Context:** ${syllabus}\n`;
+    }
+    text += `\n---\n\n`;
+
+    examDraft.forEach((q, idx) => {
+      text += `### Question ${idx + 1} (${q.type} - ${q.marks} Marks)\n`;
+      text += `${q.question}\n\n`;
+
+      if (q.type === "MCQ" && q.options) {
+        let opts: string[] = [];
+        if (Array.isArray(q.options)) {
+          opts = q.options;
+        } else if (typeof q.options === "string") {
+          try {
+            opts = JSON.parse(q.options);
+          } catch (e) {
+            opts = [q.options];
+          }
+        }
+        opts.forEach((opt: string, oIdx: number) => {
+          text += `- [ ] ${String.fromCharCode(65 + oIdx)}. ${opt}\n`;
+        });
+        text += `\n`;
+      }
+
+      if (q.type === "CODE" && q.codeStarter) {
+        text += `\`\`\`python\n${q.codeStarter}\n\`\`\`\n\n`;
+      }
+
+      if (includeAnswers) {
+        text += `**Expected Answer:** ${q.expectedAnswer}\n\n`;
+      }
+      text += `\n`;
+    });
+
+    const blob = new Blob([text], { type: "text/markdown;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.setAttribute("href", url);
+    link.setAttribute("download", `${topic.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-exam.md`);
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const handlePrint = () => {
+    window.print();
+  };
+
   return (
     <div style={{ padding: "20px" }}>
       <header style={{ borderBottom: "1px solid var(--border-color)", paddingBottom: "20px", marginBottom: "40px" }}>
@@ -359,7 +415,7 @@ export default function GenerateExamPage() {
                 
                 {/* Manager Node */}
                 <div className={`agent-node ${activeStage === "manager" ? "active" : ""}`}>
-                  <div className={`agent-indicator ${activeStage === "manager" ? "running" : activeStage !== "none" && activeStage !== "manager" ? "completed" : "idle"}`} />
+                  <div className={`agent-indicator ${activeStage === "manager" ? "running" : "completed"}`} />
                   <div className="agent-info">
                     <div className="agent-name">Manager Node</div>
                     <div className="agent-description">Dynamic Routing Engine (0 LLM Cost)</div>
@@ -474,6 +530,36 @@ export default function GenerateExamPage() {
                   </div>
                 </div>
 
+                {/* Export Action Controls */}
+                <div className="export-actions-container">
+                  <label className="checkbox-label">
+                    <input
+                      type="checkbox"
+                      checked={includeAnswers}
+                      onChange={(e) => setIncludeAnswers(e.target.checked)}
+                    />
+                    Include Answer Key (Expected Answers)
+                  </label>
+                  <div style={{ display: "flex", gap: "10px" }}>
+                    <button onClick={downloadAsMarkdown} className="btn btn-secondary btn-sm" style={{ padding: "6px 12px", fontSize: "0.85rem", display: "flex", alignItems: "center", gap: "6px" }}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                      </svg>
+                      Download Text (.md)
+                    </button>
+                    <button onClick={handlePrint} className="btn btn-secondary btn-sm" style={{ padding: "6px 12px", fontSize: "0.85rem", display: "flex", alignItems: "center", gap: "6px" }}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M6 9V2h12v7"></path>
+                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                        <rect x="6" y="14" width="12" height="8"></rect>
+                      </svg>
+                      Print / Save PDF
+                    </button>
+                  </div>
+                </div>
+
                 {/* Displaying Saved Exam Success */}
                 {savedExamId && (
                   <div style={{ background: "rgba(16,185,129,0.1)", border: "1px solid var(--accent-emerald)", borderRadius: "8px", padding: "16px", marginBottom: "20px", color: "#34d399" }}>
@@ -518,9 +604,11 @@ export default function GenerateExamPage() {
                         </pre>
                       )}
 
-                      <div className="question-details">
-                        <strong>Expected Answer:</strong> {q.expectedAnswer}
-                      </div>
+                      {includeAnswers && (
+                        <div className="question-details">
+                          <strong>Expected Answer:</strong> {q.expectedAnswer}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
