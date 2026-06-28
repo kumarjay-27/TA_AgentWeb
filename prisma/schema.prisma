@@ -1,0 +1,41 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id       String  @id @default(uuid())
+  email    String  @unique
+  password String
+  name     String?
+  exams    Exam[]
+}
+
+model Exam {
+  id         String     @id @default(uuid())
+  title      String
+  topic      String
+  totalMarks Int
+  difficulty String
+  status     String     // e.g., DRAFT, GENERATING, READY
+  userId     String?
+  user       User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  questions  Question[]
+}
+
+model Question {
+  id             String  @id @default(uuid())
+  examId         String
+  exam           Exam    @relation(fields: [examId], references: [id], onDelete: Cascade)
+  type           String  // SAQ, MCQ, CODE, MATH
+  question       String
+  marks          Int
+  difficulty     String
+  expectedAnswer String
+  codeStarter    String?
+  options        String? // JSON string representing options for MCQ
+}
